@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>AI Fortress 2</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <div id="main-menu">
+        <h1>AI Fortress 2</h1>
+        <div id="team-selection" class="hidden">
+            <h2>Choose Your Team</h2>
+            <div id="teams-container">
+                <div id="red-team-section" class="team-section">
+                    <h3>Red Team</h3>
+                    <button id="join-red-team" class="team-button red-button">Join Red Team</button>
+                    <div id="red-players-list" class="players-list"></div>
+                </div>
+                <div id="blue-team-section" class="team-section">
+                    <h3>Blue Team</h3>
+                    <button id="join-blue-team" class="team-button blue-button">Join Blue Team</button>
+                    <div id="blue-players-list" class="players-list"></div>
+                </div>
+            </div>
+            <button id="start-multiplayer-game" class="disabled">Start Game</button>
+        </div>
+        <button id="start-game-button">Single Player</button>
+    </div>
+
+    <div id="game-timer-display" class="hidden">Time: 03:00</div>
+
+    <div id="player-hud" class="hidden">
+        <div id="score-display-container">
+            <div class="score-bar-wrapper" id="red-score-bar-wrapper">
+                <div class="score-bar-text" id="red-score-text">RED: 0</div>
+                <div class="score-bar-value-bg">
+                    <div class="score-bar-value" id="red-score-value"></div>
+                </div>
+            </div>
+            <div class="score-bar-wrapper" id="blue-score-bar-wrapper">
+                <div class="score-bar-text" id="blue-score-text">BLUE: 0</div>
+                <div class="score-bar-value-bg">
+                    <div class="score-bar-value" id="blue-score-value"></div>
+                </div>
+            </div>
+        </div>
+        <div id="player-health-bar">
+            <div id="player-health-text">100/100</div>
+            <div id="player-health-value-wrapper">
+                <div id="player-health-value"></div>
+            </div>
+        </div>
+    </div>
+    <div id="container" class="hidden"></div>
+    <div id="mobile-controls" class="hidden">
+        <div id="joystick-area">
+             <button id="btn-forward">↑</button>
+             <button id="btn-left">←</button>
+             <button id="btn-backward">↓</button>
+             <button id="btn-right">→</button>
+        </div>
+        <div id="action-buttons">
+            <button id="btn-jump">JUMP</button>
+            <div id="shoot-button-group"> 
+                <div id="player-ammo-display">Ammo: 30/30</div> 
+                <button id="btn-shoot">SHOOT</button>
+            </div>
+        </div>
+    </div>
+    <div id="overlay-elements" class="hidden">
+        <img src="/TF2SCOUTVIEW.png" id="tf2-scout-view" alt="TF2 Scout View">
+    </div>
+    <div id="crosshair" class="hidden"></div>
+
+    <div id="inventory-bar" class="hidden">
+        <div class="inventory-slot" id="inventory-slot-health">
+            <img src="/sn,x1000-pad,750x1000,f8f8f8.u2.jpg" alt="Health Packs">
+            <span class="inventory-count" id="health-packs-count">0</span>
+        </div>
+        <div class="inventory-slot" id="inventory-slot-ammo">
+            <img src="/AmmoBoxTexture.png" alt="Ammo Packs">
+            <span class="inventory-count" id="ammo-packs-count">0</span>
+        </div>
+        <!-- Add more slots here in the future if needed -->
+    </div>
+
+    <script type="module" src="main.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
