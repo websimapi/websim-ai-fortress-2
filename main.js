@@ -315,27 +315,29 @@ async function initializeMultiplayer() {
         await room.initialize();
         
         room.subscribePresence((presence) => {
-            updatePlayerLists();
-            updateStartGameButton();
+            // Handle other players joining/leaving during gameplay
+            console.log("Player presence updated:", presence);
         });
         
         room.subscribeRoomState((roomState) => {
-            // Handle room state changes like game start
-            if (roomState.gameStarted && !gameInitialized) {
-                startGame();
-            }
+            // Sync game state if needed
         });
         
         room.onmessage = (event) => {
             handleMultiplayerMessage(event.data);
         };
         
-        // Show team selection
-        mainMenuElement.classList.add('hidden');
-        teamSelectionElement.classList.remove('hidden');
+        // Auto-assign to red team and start game immediately
         isMultiplayer = true;
+        currentPlayerTeam = 'red';
         
-        updatePlayerLists();
+        room.updatePresence({
+            team: 'red',
+            ready: true
+        });
+        
+        // Start the game immediately (skip lobby)
+        startGame();
         
     } catch (error) {
         console.error('Failed to initialize multiplayer:', error);
@@ -469,12 +471,10 @@ function startSinglePlayerGame() {
 function handleMultiplayerMessage(data) {
     switch (data.type) {
         case "connected":
-            console.log(`Player ${data.username} joined`);
-            updatePlayerLists();
+            console.log(`Player ${data.username} joined the game`);
             break;
         case "disconnected":
-            console.log(`Player ${data.username} left`);
-            updatePlayerLists();
+            console.log(`Player ${data.username} left the game`);
             break;
         case "playerDamaged":
             if (data.targetClientId === room.clientId) {
@@ -485,10 +485,39 @@ function handleMultiplayerMessage(data) {
                 }
             }
             break;
-        case "enemyHit":
-            // Handle enemy hit by another player
+        case "playerProjectile":
+            // Handle other players' projectiles
+            if (data.shooterId !== room.clientId) {
+                createRemotePlayerProjectile(data);
+            }
+            break;
+        case "enemyProjectile":
+            // Handle enemy projectiles from other clients
             break;
     }
+}
+
+function createRemotePlayerProjectile(data) {
+    const projectileGeometry = new THREE.SphereGeometry(0.08, 8, 8);
+    const projectileMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0x00ff00, // Different color for other players
+        emissive: 0x00ff00, 
+        emissiveIntensity: 0.5 
+    });
+    const projectileMesh = new THREE.Mesh(projectileGeometry, projectileMaterial);
+    projectileMesh.castShadow = true;
+
+    projectileMesh.position.fromArray(data.position);
+    const direction = new THREE.Vector3().fromArray(data.direction);
+    const velocity = direction.multiplyScalar(PROJECTILE_SPEED);
+
+    projectiles.push({
+        mesh: projectileMesh,
+        velocity: velocity,
+        spawnTime: clock.getElapsedTime(),
+        shooterId: data.shooterId
+    });
+    scene.add(projectileMesh);
 }
 
 function startGame() {
@@ -1007,11 +1036,11 @@ function createRedPadWalls(redPadObject, padWidth, padDepth) {
     allGameWalls.push(backWallBox);
 
     // Wall 2: Side wall (along +Z side relative to red pad center)
-    const sideWallLength = padWidth + (2 * WALL_THICKNESS);
+    const sideWallLength = padWidth + (2 * WALL_THICKNESS); 
     const sideWall1Geometry = new THREE.BoxGeometry(sideWallLength, WALL_HEIGHT, WALL_THICKNESS);
     const sideWall1 = new THREE.Mesh(sideWall1Geometry, wallMaterial);
     sideWall1.position.set(
-        redPadObject.position.x,
+        redPadObject.position.x, 
         wallGroundY + WALL_HEIGHT / 2,
         redPadObject.position.z + (padDepth / 2) + (WALL_THICKNESS / 2)
     );
@@ -1025,12 +1054,12 @@ function createRedPadWalls(redPadObject, padWidth, padDepth) {
     const sideWall2Geometry = new THREE.BoxGeometry(sideWallLength, WALL_HEIGHT, WALL_THICKNESS);
     const sideWall2 = new THREE.Mesh(sideWall2Geometry, wallMaterial);
     sideWall2.position.set(
-        redPadObject.position.x,
+        redPadObject.position.x, 
         wallGroundY + WALL_HEIGHT / 2,
         redPadObject.position.z - (padDepth / 2) - (WALL_THICKNESS / 2)
     );
     sideWall2.castShadow = true;
-    sideWall2.receiveShadow = true;
+    sideWall2.receiveShadow = true; 
     scene.add(sideWall2);
     const sideWall2Box = new THREE.Box3().setFromObject(sideWall2);
     allGameWalls.push(sideWall2Box);
@@ -2073,8 +2102,6 @@ function updateEnemyProjectiles(deltaTime) {
             }
             
             scene.remove(p.mesh);
-            if (p.mesh.geometry) p.mesh.geometry.dispose(); 
-            if (p.mesh.material) p.mesh.material.dispose(); 
             enemyProjectiles.splice(i, 1);
             projectileHitSomething = true;
         }
@@ -2140,8 +2167,6 @@ function updateEnemyProjectiles(deltaTime) {
                 }
                 
                 scene.remove(p.mesh);
-                if (p.mesh.geometry) p.mesh.geometry.dispose(); 
-                if (p.mesh.material) p.mesh.material.dispose(); 
                 enemyProjectiles.splice(i, 1);
                 projectileHitSomething = true;
                 break; 
@@ -2154,8 +2179,6 @@ function updateEnemyProjectiles(deltaTime) {
         }
         if (currentTime - p.spawnTime > ENEMY_PROJECTILE_LIFESPAN || p.mesh.position.y < (platform.position.y - 10)) {
             scene.remove(p.mesh);
-            if (p.mesh.geometry) p.mesh.geometry.dispose(); 
-            if (p.mesh.material) p.mesh.material.dispose(); 
             enemyProjectiles.splice(i, 1);
         }
     }
